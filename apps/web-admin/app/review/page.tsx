@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { InlineMath } from "react-katex";
+import ProblemEditor from "@/components/ProblemEditor";
 
 type ProblemStatus = "verified" | "needs_review" | "pending";
 
@@ -497,22 +498,7 @@ export default function ReviewPage() {
                           Page {problem.page_number || 1}
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0">
-                          {editingId === problem.id ? (
-                            <>
-                              <button
-                                onClick={handleCancelEdit}
-                                className="px-3 py-1.5 rounded bg-white dark:bg-slate-700 border border-border-light dark:border-slate-600 text-xs font-bold shadow-sm hover:bg-slate-50 transition-colors"
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                onClick={() => handleSaveLatex(problem.id)}
-                                className="px-3 py-1.5 rounded bg-primary text-white text-xs font-bold shadow-sm hover:bg-primary-dark transition-colors"
-                              >
-                                Save
-                              </button>
-                            </>
-                          ) : (
+                          {editingId !== problem.id && (
                             <>
                               <button
                                 onClick={() => handleEditLatex(problem)}
@@ -537,16 +523,15 @@ export default function ReviewPage() {
 
                       {/* Problem Content */}
                       {editingId === problem.id ? (
-                        <div className="flex flex-col gap-3 mb-3">
-                          <label className="text-xs font-bold text-primary uppercase">Editing LaTeX</label>
-                          <textarea
-                            value={editedLatex}
-                            onChange={(e) => setEditedLatex(e.target.value)}
-                            className="w-full h-24 p-3 rounded-lg bg-slate-50 dark:bg-slate-900 border-2 border-primary font-mono text-sm text-text-main-light dark:text-text-main-dark focus:ring-0 resize-none"
+                        <div className="mb-3">
+                          <ProblemEditor
+                            initialValue={editedLatex}
+                            onSave={(value) => {
+                              setEditedLatex(value)
+                              handleSaveLatex(problem.id)
+                            }}
+                            onCancel={handleCancelEdit}
                           />
-                          <div className="p-3 rounded-lg border border-border-light dark:border-border-dark bg-slate-50 dark:bg-slate-800/50 min-h-[60px] flex items-center">
-                            <InlineMath math={editedLatex} />
-                          </div>
                         </div>
                       ) : (
                         <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-border-light dark:border-border-dark mb-3">
